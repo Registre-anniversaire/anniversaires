@@ -45,7 +45,7 @@ function dessiner(){
   }
   const q=plat($('q').value.trim());
   const vus=gens.filter(p=>(!filtre||p.mois===filtre)&&(!q||plat(p.prenom+' '+p.nom+' '+p.prenom).includes(q)));
-  $('tl').textContent=filtre?MOIS[filtre-1][0].toUpperCase()+MOIS[filtre-1].slice(1):"Toute l'année";
+  $('tl').textContent=filtre?MOIS[filtre-1][0].toUpperCase()+MOIS[filtre-1].slice(1):'Liste des anniversaires';
   $('tous').hidden=!filtre;$('lq').hidden=!gens.length;
   $('liste').innerHTML=MOIS.map((m,i)=>{
     const g=vus.filter(p=>p.mois===i+1);
@@ -108,7 +108,7 @@ const vider=()=>['nom','prenom','jour','mois'].forEach(i=>$(i).value='');
 
 /* ---------- Entrée avec le code ---------- */
 function montrer(dedans){
-  $('entree').hidden=dedans;document.querySelector('main').hidden=!dedans;$('pied').hidden=!dedans;
+  $('entree').hidden=dedans;document.querySelector('main').classList.toggle('chef',resp&&!!SERVICE);document.querySelector('main').hidden=!dedans;$('pied').hidden=!dedans;
   $('sortir').textContent=!LIBRE?'Changer de code':resp?'Quitter l’espace responsable':'Espace responsable';
   $('role').textContent=resp?'Tu es responsable de ce registre.':'Tu peux t’inscrire et voir la liste.';
   $('zimp').hidden=$('imp').hidden=!resp;$('tio').textContent=resp?'Importer ou exporter':'Exporter la liste';
@@ -140,7 +140,8 @@ $('fcode').addEventListener('submit',async ev=>{
 });
 $('sortir').onclick=async()=>{
   if(LIBRE&&!resp){formulaire('','');$('code').focus();return}
-  try{const s=await abonnement();if(s){await appel('desabonner',{adresse:s.endpoint});await s.unsubscribe()}}
+  /* Avec l'entrée libre, l'appareil reste abonné et redevient simplement celui d'un membre */
+  if(!LIBRE)try{const s=await abonnement();if(s){await appel('desabonner',{adresse:s.endpoint});await s.unsubscribe()}}
   catch(e){return toast(e.message)}
   await retenir('');location.reload();
 };
@@ -223,7 +224,7 @@ $('csv').onclick=()=>{
   setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 };
 
-/* ---------- Notifications (responsables) ---------- */
+/* ---------- Notifications (pour tous) ---------- */
 const iPhone=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const installe=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const possible='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
@@ -232,7 +233,7 @@ const abonnement=async()=>possible?(await sw)?.pushManager.getSubscription():nul
 const octets=c=>Uint8Array.from(atob(c.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-c.length%4)%4)),x=>x.charCodeAt(0));
 
 async function etatNotif(){
-  $('cnot').hidden=!resp||!SERVICE;if(!resp||!SERVICE)return;
+  $('cnot').hidden=!SERVICE||!clePublique;if(!SERVICE||!clePublique)return;
   const s=await abonnement();
   if(s)await appel('abonner',{adresse:s.endpoint}).catch(()=>{});
   $('bnot').hidden=!possible;$('btest').hidden=!s;

@@ -1,6 +1,6 @@
 # Registre des anniversaires
 
-Chacun s'inscrit depuis son téléphone, la liste se classe de janvier à décembre, et les responsables sont prévenus le matin. Même méthode que le registre des épreuves : site gratuit sur GitHub Pages, liste dans une feuille Google.
+Chacun s'inscrit depuis son téléphone, la liste se classe de janvier à décembre, et tous ceux qui activent les notifications sont prévenus le matin. Même méthode que le registre des épreuves : site gratuit sur GitHub Pages, liste dans une feuille Google.
 
 ## 1. Mettre le site en ligne
 
@@ -26,13 +26,13 @@ La liste du mode essai ne suit pas toute seule : télécharge-la avant (« Expor
 Ils sont dans l'onglet « Accès » de la feuille, créés tout seuls.
 
 - **Tout le groupe :** s'inscrire et voir la liste. Copie ce code dans `config.js` (`CODE_GROUPE`) et les membres entrent sans rien taper : `https://registre-anniversaire.github.io/anniversaires/`. Toute personne qui a le lien voit alors la liste. Les responsables touchent « Espace responsable », en bas de la page
-- **Responsable :** en plus, modifier, supprimer, importer et recevoir les notifications.
+- **Responsable :** en plus, modifier, supprimer et importer.
 
 Pour ajouter un responsable : menu « Anniversaires » de la feuille. Pour en retirer un : écris `non` dans la colonne Actif. La feuille contient les codes, ne la partage pas.
 
 ## Les notifications
 
-Chaque responsable ouvre le site, entre son code, touche « Activer sur cet appareil », puis « Envoyer un essai ».
+Chaque personne qui veut être prévenue ouvre le site, touche « Activer sur cet appareil », puis « Envoyer un essai ».
 
 - **iPhone (iOS 16.4 ou plus) :** ouvrir dans Safari, Partager > Sur l'écran d'accueil, puis activer depuis l'application installée.
 - **Secours par e-mail :** écris l'adresse du responsable dans la colonne E de l'onglet « Accès ».

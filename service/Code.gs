@@ -26,13 +26,13 @@ function installer() {
     p.setFrozenRows(1);
     const a = f.insertSheet('Accès');
     a.getRange('A:E').setNumberFormat('@');
-    a.getRange(1, 1, 1, 5).setValues([['Nom', 'Code', 'Rôle (groupe / responsable)', 'Actif (oui / non)', 'E-mail pour les rappels (facultatif)']]).setFontWeight('bold');
+    a.getRange(1, 1, 1, 5).setValues([['Nom', 'Code', 'Rôle (groupe / responsable)', 'Actif (écrire non pour bloquer)', 'E-mail pour les rappels (facultatif)']]).setFontWeight('bold');
     a.setFrozenRows(1);
     a.appendRow(['Tout le groupe', nouveauCode_(), 'groupe', 'oui', '']);
     a.appendRow(['Administrateur', nouveauCode_(), 'responsable', 'oui', '']);
     const n = f.insertSheet('Appareils');
     n.getRange('A:C').setNumberFormat('@');
-    n.getRange(1, 1, 1, 3).setValues([['Adresse de notification (ne pas modifier)', 'Responsable', 'Dernier envoi']]).setFontWeight('bold');
+    n.getRange(1, 1, 1, 3).setValues([['Adresse de notification (ne pas modifier)', 'Accès', 'Dernier envoi']]).setFontWeight('bold');
     n.setFrozenRows(1);
   }
   cles_();
@@ -69,10 +69,10 @@ function traiter_(q) {
   const qui = code && acces_().find(a => a.actif && a.code === code);
   if (!qui) { Utilities.sleep(1000); const e = refus_('Code inconnu ou désactivé.'); e.acces = true; throw e; }
   const chef = qui.role === 'responsable';
-  if (['importer', 'modifier', 'supprimer', 'abonner', 'essai', 'rappel'].indexOf(q.action) >= 0 && !chef) throw refus_('Action réservée aux responsables.');
+  if (['importer', 'modifier', 'supprimer'].indexOf(q.action) >= 0 && !chef) throw refus_('Action réservée aux responsables.');
 
   switch (q.action) {
-    case 'entrer': return { ok: true, responsable: chef, nom: qui.nom, cle: chef ? cles_().publique : '', liste: liste_() };
+    case 'entrer': return { ok: true, responsable: chef, nom: qui.nom, cle: cles_().publique, liste: liste_() };
     case 'inscrire': return inscrire_([q.personne], true);
     case 'importer': return inscrire_(Array.isArray(q.personnes) ? q.personnes.slice(0, MAX_PERSONNES) : [], false);
     case 'modifier': return modifier_(q.id, personne_(q.personne));
@@ -169,15 +169,25 @@ function message_() {
 function rappels() {
   const m = message_(), jour = Utilities.formatDate(new Date(), FUSEAU, 'yyyy-MM-dd');
   if (!m) return;
-  const actifs = acces_().filter(a => a.actif && a.role === 'responsable'), memo = PropertiesService.getScriptProperties();
-  appareils_().filter(a => a.dernier !== jour && actifs.some(r => r.nom === a.nom)).forEach(a => {
-    if (pousser_(a.adresse) === 'ok') verrou_(() => {
-      const x = appareils_().find(y => y.adresse === a.adresse);
-      if (x) onglet_('Appareils').getRange(x.ligne, 3).setValue(jour);
+  const actifs = acces_().filter(a => a.actif), memo = PropertiesService.getScriptProperties();
+  // Par petits groupes : chaque téléphone réveillé vient ensuite demander le texte au service.
+  const attente = appareils_().filter(a => a.dernier !== jour && actifs.some(r => r.nom === a.nom)), jetons = {};
+  for (let i = 0; i < attente.length; i += 20) {
+    if (i) Utilities.sleep(3000);
+    const lot = attente.slice(i, i + 20), resultats = pousserLot_(lot.map(a => a.adresse), jetons);
+    verrou_(() => {
+      const o = onglet_('Appareils'), perdus = [];
+      appareils_().forEach(x => {
+        const k = lot.findIndex(a => a.adresse === x.adresse);
+        if (k < 0) return;
+        if (resultats[k] === 'ok') o.getRange(x.ligne, 3).setValue(jour);
+        if (resultats[k] === 'expire') perdus.push(x.ligne);
+      });
+      perdus.reverse().forEach(n => o.deleteRow(n));
     });
-  });
+  }
   const faits = JSON.parse(memo.getProperty('mails') || '{}'), envoyes = faits.jour === jour ? faits.a : [];
-  actifs.filter(r => /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(r.mail) && envoyes.indexOf(r.mail) < 0).forEach(r => {
+  actifs.filter(r => r.role === 'responsable' && /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(r.mail) && envoyes.indexOf(r.mail) < 0).forEach(r => {
     try { MailApp.sendEmail(r.mail, m.titre, m.texte); envoyes.push(r.mail); memo.setProperty('mails', JSON.stringify({ jour: jour, a: envoyes })); }
     catch (e) { console.error(e); }
   });
@@ -210,29 +220,40 @@ function oublier_(adresse) {
 function essai_(adresse, nom) {
   if (!appareils_().some(a => a.adresse === adresse && a.nom === nom)) throw refus_('Cet appareil n’est plus abonné. Désactive puis réactive.');
   CacheService.getScriptCache().put('essai' + empreinte_(adresse), '1', 120);
-  if (pousser_(adresse) !== 'ok') throw refus_('L’envoi a échoué. Désactive, réactive, puis réessaie.');
+  if (pousserLot_([adresse], {})[0] !== 'ok') throw refus_('L’envoi a échoué. Désactive, réactive, puis réessaie.');
   return { ok: true };
 }
 /** Le téléphone, réveillé par la notification, demande ici ce qu'il doit afficher. */
 function rappel_(adresse) {
   const c = CacheService.getScriptCache(), k = 'essai' + empreinte_(String(adresse));
   if (c.get(k)) { c.remove(k); return { ok: true, titre: 'Les notifications marchent', texte: 'Tu recevras ici les anniversaires du jour et du lendemain.' }; }
-  const m = message_();
+  const cle = 'message' + Utilities.formatDate(new Date(), FUSEAU, 'yyyy-MM-dd');
+  let m = c.get(cle);
+  if (m) m = JSON.parse(m); else { m = message_(); c.put(cle, JSON.stringify(m), 60); }
   return { ok: true, titre: m ? m.titre : 'Registre des anniversaires', texte: m ? m.texte : 'Ouvre l’application pour voir la liste.' };
 }
 
-/** Réveille un appareil. Renvoie « ok », « expire » (il s'est désabonné) ou « echec ». */
-function pousser_(adresse) {
-  try {
-    const c = cles_(), origine = adresse.match(/^https:\/\/[^\/]+/)[0];
-    const jeton = jeton_({ aud: origine, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: 'https://registre-anniversaire.github.io' }, c.privee);
-    const r = UrlFetchApp.fetch(adresse, { method: 'post', payload: '', muteHttpExceptions: true, followRedirects: false,
-      headers: { TTL: '43200', Urgency: 'high', Authorization: 'vapid t=' + jeton + ', k=' + c.publique } }).getResponseCode();
-    if (r >= 200 && r < 300) return 'ok';
-    if (r === 404 || r === 410) { verrou_(() => oublier_(adresse)); return 'expire'; }
-    console.error('Notification refusée : ' + r);
-  } catch (e) { console.error(e); }
-  return 'echec';
+/** Réveille des appareils. Pour chacun : « ok », « expire » (il s'est désabonné) ou « echec ». */
+function pousserLot_(adresses, jetons) {
+  const c = cles_();
+  const demandes = adresses.map(adresse => {
+    const aud = adresse.match(/^https:\/\/[^\/]+/)[0];
+    if (!jetons[aud]) jetons[aud] = jeton_({ aud: aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: 'https://registre-anniversaire.github.io' }, c.privee);
+    return { url: adresse, method: 'post', payload: '', muteHttpExceptions: true, followRedirects: false,
+      headers: { TTL: '43200', Urgency: 'high', Authorization: 'vapid t=' + jetons[aud] + ', k=' + c.publique } };
+  });
+  const lire = r => {
+    const n = r.getResponseCode();
+    if (n >= 200 && n < 300) return 'ok';
+    if (n === 404 || n === 410) return 'expire';
+    console.error('Notification refusée : ' + n);
+    return 'echec';
+  };
+  try { return UrlFetchApp.fetchAll(demandes).map(lire); }
+  catch (e) {
+    // Une seule adresse injoignable fait échouer tout le lot : on reprend une par une.
+    return demandes.map(d => { try { return lire(UrlFetchApp.fetchAll([d])[0]); } catch (x) { console.error(x); return 'echec'; } });
+  }
 }
 
 /* ---------- Signature des notifications (courbe P-256, absente d'Apps Script) ---------- */
@@ -297,7 +318,7 @@ function jeton_(contenu, privee) {
 
 function acces_() {
   return onglet_('Accès').getDataRange().getDisplayValues().slice(1)
-    .map(v => ({ nom: v[0].trim(), code: v[1].trim().toUpperCase(), role: v[2].trim().toLowerCase(), actif: v[3].trim().toLowerCase() === 'oui', mail: v[4].trim() }))
+    .map(v => ({ nom: v[0].trim(), code: v[1].trim().toUpperCase(), role: v[2].trim().toLowerCase(), actif: v[3].trim().toLowerCase() !== 'non', mail: v[4].trim() }))
     .filter(a => a.nom && a.code.length >= 8);
 }
 function onglet_(n) { return SpreadsheetApp.getActiveSpreadsheet().getSheetByName(n); }

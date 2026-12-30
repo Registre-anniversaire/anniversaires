@@ -1,6 +1,6 @@
 /* Reçoit les notifications, même quand l'application est fermée. */
 importScripts('config.js');
-const CACHE = 'anniv-fichiers-5', FICHIERS = ['./', 'config.js', 'app.js', 'manifest.webmanifest', 'icone-192.png'].map(f => new URL(f, self.registration.scope).href);
+const CACHE = 'anniv-fichiers-6', FICHIERS = ['./', 'config.js', 'app.js', 'manifest.webmanifest', 'icone-192.png'].map(f => new URL(f, self.registration.scope).href);
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS))); });
 self.addEventListener('activate', e => e.waitUntil(clients.claim()));
 self.addEventListener('fetch', e => {
@@ -18,10 +18,16 @@ async function contenu() {
     const memo = await caches.match('code', { cacheName: 'anniv-memo' });
     const s = await self.registration.pushManager.getSubscription();
     if (!memo || !SERVICE) return secours;
-    const r = await fetch(SERVICE, { method: 'POST', signal: AbortSignal.timeout(20000),
-      body: JSON.stringify({ action: 'rappel', code: await memo.text(), adresse: s ? s.endpoint : '' }) });
-    const m = await r.json();
-    return m.ok ? m : secours;
+    const corps = JSON.stringify({ action: 'rappel', code: await memo.text(), adresse: s ? s.endpoint : '' });
+    /* Toute la salle est réveillée en même temps : si le service est occupé, on réessaie une fois */
+    for (let i = 0; i < 2; i++) {
+      if (i) await new Promise(f => setTimeout(f, 2000 + Math.random() * 6000));
+      try {
+        const m = await (await fetch(SERVICE, { method: 'POST', signal: AbortSignal.timeout(10000), body: corps })).json();
+        if (m.ok) return m;
+      } catch {}
+    }
+    return secours;
   } catch { return secours; }
 }
 self.addEventListener('push', e => e.waitUntil(contenu().then(m =>

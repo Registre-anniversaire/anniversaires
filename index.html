@@ -62,6 +62,8 @@ header h1{font-size:clamp(32px,6vw,48px)}
 <style>
 main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:40px;padding-block:32px 56px;align-items:start}
 @media(max-width:760px){main{grid-template-columns:minmax(0,1fr);gap:32px}}
+main.chef{grid-template-columns:minmax(0,1fr) minmax(0,340px)}main.chef #annee{order:-1}
+@media(max-width:760px){main.chef{grid-template-columns:minmax(0,1fr)}}
 form{display:grid;gap:14px;margin-top:16px}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #msg{min-height:24px;font-weight:500}#msg.non{color:light-dark(#a80000,#ffb0a8)}
@@ -111,8 +113,8 @@ footer{border-top:1px solid var(--line);padding-block:16px 40px;display:flex;fle
 <div class="carte" id="cnot" hidden><h3>Notifications</h3><p id="tnot"></p><div class="act"><button class="go" id="bnot">Activer sur cet appareil</button><button id="btest" hidden>Envoyer un essai</button></div><p id="mnot" role="status" style="margin-top:12px"></p></div>
 <div class="carte" id="cinst"><h3>Installer l’application</h3><p id="tinst"></p><div class="act"><button id="binst" hidden>Installer</button></div></div>
 </section>
-<section>
-<div class="tete"><h2 id="tl">Toute l'année</h2><button id="tous" hidden>Voir tous les mois</button></div>
+<section id="annee">
+<div class="tete"><h2 id="tl">Liste des anniversaires</h2><button id="tous" hidden>Voir tous les mois</button></div>
 <label for="q" id="lq">Rechercher<input id="q" type="search" placeholder="Nom ou prénom"></label>
 <div id="liste"></div><div id="rien" hidden></div>
 <details id="io"><summary id="tio">Importer ou exporter</summary>
