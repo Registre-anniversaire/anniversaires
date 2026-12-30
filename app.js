@@ -108,14 +108,16 @@ const vider=()=>['nom','prenom','jour','mois'].forEach(i=>$(i).value='');
 
 /* ---------- Entrée avec le code ---------- */
 function montrer(dedans){
-  $('entree').hidden=dedans;document.querySelector('main').classList.toggle('chef',resp&&!!SERVICE);document.querySelector('main').hidden=!dedans;$('pied').hidden=!dedans;
+  $('entree').hidden=dedans;
+  /* Page du code : on retire le gâteau pour que le champ soit visible tout de suite */
+  $('gateau').hidden=!dedans;document.querySelector('header').style.paddingBottom=dedans?'':'26px';document.querySelector('main').classList.toggle('chef',resp&&!!SERVICE);document.querySelector('main').hidden=!dedans;$('pied').hidden=!dedans;
   $('sortir').textContent=!LIBRE?'Changer de code':resp?'Quitter l’espace responsable':'Espace responsable';
   $('role').textContent=resp?'Tu es responsable de ce registre.':'Tu peux t’inscrire et voir la liste.';
   $('zimp').hidden=$('imp').hidden=!resp;$('tio').textContent=resp?'Importer ou exporter':'Exporter la liste';
 }
 function formulaire(valeur,message){
   $('suite').textContent=LIBRE?'Réservé aux responsables.':'Entre le code du groupe pour ouvrir la liste.';
-  $('tcode').textContent=LIBRE?'Espace responsable':'Entrer dans le registre';
+  document.querySelector('#entree h2').textContent=LIBRE?'Espace responsable':'Entrer dans le registre';
   $('lcode').textContent=LIBRE?'Code responsable':'Code du groupe ou code responsable';
   $('retour').hidden=!LIBRE;$('code').type=LIBRE?'password':'text';$('okcode').disabled=false;$('code').value=valeur;montrer(false);$('mcode').textContent=message;
 }
