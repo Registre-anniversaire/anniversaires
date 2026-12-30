@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Registre des anniversaires</title>
+<meta name="theme-color" content="#c4124f">
+<meta name="description" content="Inscris ton anniversaire et vois ceux du groupe, de janvier à décembre.">
+<meta property="og:title" content="Registre des anniversaires">
+<meta property="og:description" content="Inscris ton anniversaire et vois ceux du groupe.">
+<meta property="og:image" content="https://kadmiel-g.github.io/anniversaires/partage.png">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Fredoka:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1f0711);--ink:light-dark(#2b0815,#ffeaf1);--soft:light-dark(#fde8ef,#38101f);--mute:light-dark(#7d4a5b,#d9a5b7);--line:light-dark(#f3c6d5,#5a1f35);--band:light-dark(#c4124f,#8d0b38);--btn:#c4124f;--link:light-dark(#b00f46,#ff9dbb);--sun:#ffcb2e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Figtree,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h2{font-size:24px}p{margin:0}
+.w{max-width:1080px;margin:auto;padding-inline:16px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:12px;padding:8px 16px;font-weight:700;background:var(--soft)}
+button.go{background:var(--btn);color:#fff}button.lien{background:none;color:var(--link);padding-inline:10px}
+button:disabled{opacity:.55;cursor:default}
+input,textarea{width:100%;min-height:46px;padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
+label{display:block;font-weight:500}
+::placeholder{color:var(--mute);opacity:1}
+#essai{background:#ffcb2e;color:#2b0815;font-weight:500;padding-block:10px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--band);color:#fff;padding-top:26px;overflow:hidden}
+header h1{font-size:clamp(32px,6vw,48px)}
+#suite{margin-top:8px;font-size:17px;min-height:26px}
+#gateau{max-width:760px;margin:16px auto 0}
+#bougies{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));align-items:end;height:172px;padding-inline:4%}
+#bougies button{height:100%;padding:0;border-radius:8px;background:none;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:14px;line-height:1.2}
+.fl{width:12px;height:19px;background:var(--sun);border-radius:50% 50% 50% 50%/72% 72% 28% 28%;margin:3px 0 2px;transform-origin:50% 100%;animation:f 1.7s ease-in-out infinite}
+@keyframes f{50%{transform:scaleY(.86) rotate(3deg)}}
+.ci{width:min(16px,62%);border-radius:4px 4px 0 0;background:repeating-linear-gradient(150deg,#fff 0 7px,#ff9dbb 7px 14px);transition:height .3s}
+.vide .ci{opacity:.45}
+[aria-pressed=true] .ci{background:var(--sun)}
+.gl{display:block;width:100%;height:46px}
+.pate{background:#ffd9e5;color:#6d0a2f;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));padding:2px 4% 14px;text-align:center;font-weight:700;font-size:15px}
+.pate i{font-style:normal;border-radius:8px}.pate i.on{background:var(--sun)}
+</style>
+<header><div class="w">
+<h1>Registre des anniversaires</h1>
+<p id="suite">Entre le code du groupe pour ouvrir la liste.</p>
+<div id="gateau">
+<div id="bougies" role="group" aria-label="Filtrer par mois"></div>
+<svg class="gl" viewBox="0 0 760 46" preserveAspectRatio="none" aria-hidden="true"><path fill="#ffd9e5" d="M4 6h752l4 6v34H0V12z"/><path fill="#fff" d="M0 12Q0 0 14 0H746Q760 0 760 12V24Q748 40 732 24T690 22Q672 48 652 24T598 22Q580 38 560 22T500 24Q482 46 462 22T400 24Q384 36 366 22T306 22Q288 48 268 24T206 22Q190 38 172 24T112 22Q94 46 74 24T30 22Q14 40 0 24Z"/></svg>
+<div class="pate" id="lettres" aria-hidden="true"></div>
+</div></div></header>
+<div id="essai" hidden><p class="w">Mode essai : la liste reste sur cet appareil. Elle sera partagée quand le site sera relié à la feuille Google.</p></div>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:40px;padding-block:32px 56px;align-items:start}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr);gap:32px}}
+form{display:grid;gap:14px;margin-top:16px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#msg{min-height:24px;font-weight:500}#msg.non{color:light-dark(#a80000,#ffb0a8)}
+.act{display:flex;flex-wrap:wrap;gap:8px}
+.tete{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+#q{margin-bottom:8px}
+.mois{margin-top:22px}.mois h3{font-size:19px;color:var(--link);padding-bottom:6px;border-bottom:2px solid var(--line)}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+li b.j{flex:none;width:44px;height:44px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font:600 19px Fredoka,sans-serif}
+li.auj b.j{background:var(--sun);color:#2b0815}
+li div{flex:1;overflow-wrap:anywhere;line-height:1.3}li small{display:block;color:var(--mute);font-size:14px}
+li button{flex:none;padding-inline:8px;font-size:14px}
+#rien{background:var(--soft);border-radius:16px;padding:24px;margin-top:14px}
+details{margin-top:28px;border-top:1px solid var(--line)}summary{cursor:pointer;font-weight:700;padding:14px 0;min-height:44px}
+details p{color:var(--mute);margin-bottom:10px;font-size:15px}
+#toast{position:fixed;inset:auto 16px 16px;margin:auto;max-width:440px;background:#2b0815;color:#fff;border-radius:14px;padding:8px 8px 8px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 6px 24px #0006;border:1px solid #ffffff40}
+#toast button{background:var(--sun);color:#2b0815}
+</style>
+<style>
+#entree{max-width:440px;padding-block:32px 56px}#entree form{margin-top:16px}
+form{display:grid;gap:14px;margin-top:16px}
+.carte{background:var(--soft);border-radius:16px;padding:16px;margin-top:24px}
+.carte h3{font-size:19px;margin-bottom:6px}.carte p{margin-bottom:12px}.carte p:last-child{margin:0}
+.carte button{background:var(--bg)}.carte button.go{background:var(--btn)}
+#minst:empty,#mnot:empty{display:none}
+footer{border-top:1px solid var(--line);padding-block:16px 40px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;color:var(--mute)}
+</style>
+<section class="w" id="entree" hidden>
+<h2>Entrer dans le registre</h2>
+<form id="fcode"><label for="code">Code du groupe ou code responsable<input id="code" autocapitalize="none" autocomplete="off" spellcheck="false"></label>
+<p id="mcode" role="status"></p><div class="act"><button class="go" id="okcode">Entrer</button></div></form>
+</section>
+<main class="w" hidden>
+<section>
+<h2 id="tf">Inscrire une personne</h2>
+<form id="form" novalidate autocomplete="off">
+<label for="nom">Nom<input id="nom" maxlength="49"></label>
+<label for="prenom">Prénom<input id="prenom" maxlength="49"></label>
+<div class="duo">
+<label for="jour">Jour<input id="jour" inputmode="numeric" maxlength="2" placeholder="25"></label>
+<label for="mois">Mois<input id="mois" inputmode="numeric" maxlength="2" placeholder="12"></label>
+</div>
+<p id="msg" role="status"></p>
+<div class="act"><button class="go" id="ok">Inscrire</button><button type="button" id="annule" hidden>Annuler</button></div>
+</form>
+<div class="carte" id="cnot" hidden><h3>Notifications</h3><p id="tnot"></p><div class="act"><button class="go" id="bnot">Activer sur cet appareil</button><button id="btest" hidden>Envoyer un essai</button></div><p id="mnot" role="status" style="margin-top:12px"></p></div>
+<div class="carte" id="cinst"><h3>Installer l’application</h3><p id="tinst"></p><div class="act"><button id="binst" hidden>Installer</button></div></div>
+</section>
+<section>
+<div class="tete"><h2 id="tl">Toute l'année</h2><button id="tous" hidden>Voir tous les mois</button></div>
+<label for="q" id="lq">Rechercher<input id="q" type="search" placeholder="Nom ou prénom"></label>
+<div id="liste"></div><div id="rien" hidden></div>
+<details id="io"><summary id="tio">Importer ou exporter</summary>
+<div id="zimp"><p>Colle une personne par ligne, par exemple : DOSSOU;Amina;25/12. Le contenu du fichier anniversaires.txt du programme en C marche aussi.</p>
+<label for="lot">Liste à importer<textarea id="lot" rows="5"></textarea></label></div>
+<div class="act" style="margin-top:10px"><button id="imp">Importer</button><button id="cop">Copier la liste</button><button id="csv">Télécharger (Excel)</button></div>
+<p id="mio" role="status" style="margin-top:10px"></p>
+</details>
+</section>
+</main>
+<footer class="w" id="pied" hidden><span id="role"></span><button class="lien" id="sortir">Changer de code</button></footer>
+<div id="toast" role="status" hidden><span id="tt"></span><button id="ta">Rétablir</button></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body></html>
