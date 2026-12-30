@@ -25,7 +25,7 @@ La liste du mode essai ne suit pas toute seule : télécharge-la avant (« Expor
 
 Ils sont dans l'onglet « Accès » de la feuille, créés tout seuls.
 
-- **Tout le groupe :** s'inscrire et voir la liste. Copie ce code dans `config.js` (`CODE_GROUPE`) et les membres entrent sans rien taper : `https://registre-anniversaire.github.io/anniversaires/`. Toute personne qui a le lien voit alors la liste. Les responsables touchent « Espace responsable », en bas de la page
+- **Tout le groupe :** s'inscrire et voir la liste. Copie ce code dans `config.js` (`CODE_GROUPE`) et les membres entrent sans rien taper : `https://registre-anniversaire.github.io/anniversaires/`. Toute personne qui a le lien voit alors la liste. Les responsables ouvrent `https://registre-anniversaire.github.io/anniversaires/#responsable` et tapent leur code à chaque entrée. Ne mets jamais un code responsable dans un lien
 - **Responsable :** en plus, modifier, supprimer et importer.
 
 Pour ajouter un responsable : menu « Anniversaires » de la feuille. Pour en retirer un : écris `non` dans la colonne Actif. La feuille contient les codes, ne la partage pas.

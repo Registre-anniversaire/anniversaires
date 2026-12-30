@@ -62,7 +62,7 @@ const dire=(t,non)=>{$('msg').textContent=t;$('msg').className=non?'non':''};
 const memo={lire:k=>{try{return localStorage.getItem(k)||''}catch{return ''}},ecrire:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}}};
 const CLE='anniv-code';
 const LIBRE=typeof CODE_GROUPE==='string'?CODE_GROUPE.trim().toUpperCase():'';
-let code=memo.lire(CLE);
+let code=LIBRE||memo.lire(CLE);
 /* Mode essai, tant que config.js est vide : mêmes règles que le service, mais la liste reste dans ce navigateur. */
 function essai(action,q){
   let l=[];try{l=JSON.parse(memo.lire('anniv-essai')||'[]')}catch{}
@@ -115,21 +115,22 @@ function montrer(dedans){
 }
 function formulaire(valeur,message){
   $('suite').textContent=LIBRE?'Réservé aux responsables.':'Entre le code du groupe pour ouvrir la liste.';
+  $('tcode').textContent=LIBRE?'Espace responsable':'Entrer dans le registre';
   $('lcode').textContent=LIBRE?'Code responsable':'Code du groupe ou code responsable';
-  $('retour').hidden=!LIBRE;$('code').value=valeur;montrer(false);$('mcode').textContent=message;
+  $('retour').hidden=!LIBRE;$('code').type=LIBRE?'password':'text';$('okcode').disabled=false;$('code').value=valeur;montrer(false);$('mcode').textContent=message;
 }
-$('retour').onclick=()=>location.reload();
+/* Le lien #responsable ouvre la page du code ; sans lui, on est membre */
+const PAGE='responsable',membre=()=>{history.replaceState(null,'',location.pathname);location.reload()};
+$('retour').onclick=membre;
 async function entrer(){
     $('suite').textContent='Ouverture du registre…';
   try{
     const e=await appel('entrer');resp=e.responsable;clePublique=e.cle;dessiner();
-    if(SERVICE)await retenir(code);montrer(true);etatNotif();
+    /* Avec l'entrée libre, le code responsable n'est jamais gardé : il faut le taper à chaque entrée */
+    if(SERVICE)await retenir(LIBRE||code);montrer(true);etatNotif();
   }catch(e){
     if(e.acces){
-      /* Un ancien code gardé par le téléphone ne doit pas bloquer un membre */
-      const perime=LIBRE&&code!==LIBRE&&$('entree').hidden;
-      code='';await retenir('');
-      if(perime){code=LIBRE;return entrer()}
+      code='';if(!LIBRE)await retenir('');
     }
     formulaire(code===LIBRE?'':code,e.message);
   }
@@ -139,9 +140,8 @@ $('fcode').addEventListener('submit',async ev=>{
   $('okcode').disabled=true;$('mcode').textContent='Vérification…';await entrer();$('okcode').disabled=false;
 });
 $('sortir').onclick=async()=>{
-  if(LIBRE&&!resp){formulaire('','');$('code').focus();return}
-  /* Avec l'entrée libre, l'appareil reste abonné et redevient simplement celui d'un membre */
-  if(!LIBRE)try{const s=await abonnement();if(s){await appel('desabonner',{adresse:s.endpoint});await s.unsubscribe()}}
+  if(LIBRE){if(resp)return membre();location.hash=PAGE;return}
+  try{const s=await abonnement();if(s){await appel('desabonner',{adresse:s.endpoint});await s.unsubscribe()}}
   catch(e){return toast(e.message)}
   await retenir('');location.reload();
 };
@@ -271,11 +271,14 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();invite=e;$('binst'
 addEventListener('appinstalled',()=>{$('cinst').hidden=true});
 $('binst').onclick=async()=>{if(!invite)return;invite.prompt();await invite.userChoice;invite=null;$('binst').hidden=true};
 
-/* ---------- Démarrage : un lien du type https://site/#CODE ouvre directement ---------- */
-let lien='';try{lien=decodeURIComponent(location.hash.slice(1))}catch{}
-if(lien){code=lien.trim().toUpperCase();history.replaceState(null,'',location.pathname)}
+/* ---------- Démarrage ---------- */
+/* Un lien ne peut jamais contenir le code responsable. Sans entrée libre, #CODE reste possible pour le groupe. */
+const lireHash=()=>{try{return decodeURIComponent(location.hash.slice(1)).trim()}catch{return ''}};
+const pageCode=()=>LIBRE&&lireHash().toLowerCase()===PAGE;
+if(!pageCode()&&location.hash){if(!LIBRE)code=lireHash().toUpperCase();history.replaceState(null,'',location.pathname)}
+addEventListener('hashchange',()=>{if(pageCode()&&!resp){formulaire('','');$('code').focus()}else if(LIBRE&&!pageCode())membre()});
 dessiner();
 if(!SERVICE){$('essai').hidden=false;$('sortir').hidden=true;$('role').hidden=true}
-if(!code)code=LIBRE;
-if(code||!SERVICE)entrer();else formulaire('','');
+if(pageCode())formulaire('','');
+else if(code||!SERVICE)entrer();else formulaire('','');
 }

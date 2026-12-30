@@ -1,6 +1,6 @@
 /* Reçoit les notifications, même quand l'application est fermée. */
 importScripts('config.js');
-const CACHE = 'anniv-fichiers-6', FICHIERS = ['./', 'config.js', 'app.js', 'manifest.webmanifest', 'icone-192.png'].map(f => new URL(f, self.registration.scope).href);
+const CACHE = 'anniv-fichiers-7', FICHIERS = ['./', 'config.js', 'app.js', 'manifest.webmanifest', 'icone-192.png'].map(f => new URL(f, self.registration.scope).href);
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS))); });
 self.addEventListener('activate', e => e.waitUntil(clients.claim()));
 self.addEventListener('fetch', e => {
