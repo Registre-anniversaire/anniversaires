@@ -225,7 +225,7 @@ function rappel_(adresse) {
 function pousser_(adresse) {
   try {
     const c = cles_(), origine = adresse.match(/^https:\/\/[^\/]+/)[0];
-    const jeton = jeton_({ aud: origine, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: 'https://registre-anniversaires.github.io' }, c.privee);
+    const jeton = jeton_({ aud: origine, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: 'https://registre-anniversaire.github.io' }, c.privee);
     const r = UrlFetchApp.fetch(adresse, { method: 'post', payload: '', muteHttpExceptions: true, followRedirects: false,
       headers: { TTL: '43200', Urgency: 'high', Authorization: 'vapid t=' + jeton + ', k=' + c.publique } }).getResponseCode();
     if (r >= 200 && r < 300) return 'ok';

@@ -8,7 +8,7 @@ Chacun s'inscrit depuis son téléphone, la liste se classe de janvier à décem
 2. Add file > Upload files : dépose **le contenu** du dossier (pas le dossier lui-même), puis Commit.
 3. Settings > Pages > Deploy from a branch > `main` > Save.
 
-Après une ou deux minutes, le site ouvre sur `https://registre-anniversaires.github.io/`. Il est en **mode essai** : tout marche, mais la liste reste sur l'appareil qui l'a écrite.
+Après une ou deux minutes, le site ouvre sur `https://registre-anniversaire.github.io/anniversaires/`. Il est en **mode essai** : tout marche, mais la liste reste sur l'appareil qui l'a écrite.
 
 ## 2. Partager la liste entre tous les téléphones
 
@@ -25,7 +25,7 @@ La liste du mode essai ne suit pas toute seule : télécharge-la avant (« Expor
 
 Ils sont dans l'onglet « Accès » de la feuille, créés tout seuls.
 
-- **Tout le groupe :** s'inscrire et voir la liste. Lien à partager : `https://registre-anniversaires.github.io/#CODE`
+- **Tout le groupe :** s'inscrire et voir la liste. Lien à partager : `https://registre-anniversaire.github.io/anniversaires/#CODE`
 - **Responsable :** en plus, modifier, supprimer, importer et recevoir les notifications.
 
 Pour ajouter un responsable : menu « Anniversaires » de la feuille. Pour en retirer un : écris `non` dans la colonne Actif. La feuille contient les codes, ne la partage pas.
