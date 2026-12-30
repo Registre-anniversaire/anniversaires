@@ -51,7 +51,7 @@ header h1{font-size:clamp(32px,6vw,48px)}
 </style>
 <header><div class="w">
 <h1>Registre des anniversaires</h1>
-<p id="suite">Entre le code du groupe pour ouvrir la liste.</p>
+<p id="suite">Ouverture du registre…</p>
 <div id="gateau">
 <div id="bougies" role="group" aria-label="Filtrer par mois"></div>
 <svg class="gl" viewBox="0 0 760 46" preserveAspectRatio="none" aria-hidden="true"><path fill="#ffd9e5" d="M4 6h752l4 6v34H0V12z"/><path fill="#fff" d="M0 12Q0 0 14 0H746Q760 0 760 12V24Q748 40 732 24T690 22Q672 48 652 24T598 22Q580 38 560 22T500 24Q482 46 462 22T400 24Q384 36 366 22T306 22Q288 48 268 24T206 22Q190 38 172 24T112 22Q94 46 74 24T30 22Q14 40 0 24Z"/></svg>
@@ -92,8 +92,8 @@ footer{border-top:1px solid var(--line);padding-block:16px 40px;display:flex;fle
 </style>
 <section class="w" id="entree" hidden>
 <h2>Entrer dans le registre</h2>
-<form id="fcode"><label for="code">Code du groupe ou code responsable<input id="code" autocapitalize="none" autocomplete="off" spellcheck="false"></label>
-<p id="mcode" role="status"></p><div class="act"><button class="go" id="okcode">Entrer</button></div></form>
+<form id="fcode"><label for="code"><span id="lcode">Code du groupe ou code responsable</span><input id="code" autocapitalize="none" autocomplete="off" spellcheck="false"></label>
+<p id="mcode" role="status"></p><div class="act"><button class="go" id="okcode">Entrer</button><button type="button" id="retour" hidden>Retour</button></div></form>
 </section>
 <main class="w" hidden>
 <section>

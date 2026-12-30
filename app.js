@@ -61,6 +61,7 @@ const dire=(t,non)=>{$('msg').textContent=t;$('msg').className=non?'non':''};
 /* ---------- Serveur ---------- */
 const memo={lire:k=>{try{return localStorage.getItem(k)||''}catch{return ''}},ecrire:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}}};
 const CLE='anniv-code';
+const LIBRE=typeof CODE_GROUPE==='string'?CODE_GROUPE.trim().toUpperCase():'';
 let code=memo.lire(CLE);
 /* Mode essai, tant que config.js est vide : mêmes règles que le service, mais la liste reste dans ce navigateur. */
 function essai(action,q){
@@ -108,18 +109,29 @@ const vider=()=>['nom','prenom','jour','mois'].forEach(i=>$(i).value='');
 /* ---------- Entrée avec le code ---------- */
 function montrer(dedans){
   $('entree').hidden=dedans;document.querySelector('main').hidden=!dedans;$('pied').hidden=!dedans;
+  $('sortir').textContent=!LIBRE?'Changer de code':resp?'Quitter l’espace responsable':'Espace responsable';
   $('role').textContent=resp?'Tu es responsable de ce registre.':'Tu peux t’inscrire et voir la liste.';
   $('zimp').hidden=$('imp').hidden=!resp;$('tio').textContent=resp?'Importer ou exporter':'Exporter la liste';
 }
+function formulaire(valeur,message){
+  $('suite').textContent=LIBRE?'Réservé aux responsables.':'Entre le code du groupe pour ouvrir la liste.';
+  $('lcode').textContent=LIBRE?'Code responsable':'Code du groupe ou code responsable';
+  $('retour').hidden=!LIBRE;$('code').value=valeur;montrer(false);$('mcode').textContent=message;
+}
+$('retour').onclick=()=>location.reload();
 async function entrer(){
     $('suite').textContent='Ouverture du registre…';
   try{
     const e=await appel('entrer');resp=e.responsable;clePublique=e.cle;dessiner();
     if(SERVICE)await retenir(code);montrer(true);etatNotif();
   }catch(e){
-    if(e.acces){code='';await retenir('')}
-    $('suite').textContent='Entre le code du groupe pour ouvrir la liste.';
-    $('code').value=code;montrer(false);$('mcode').textContent=e.message;
+    if(e.acces){
+      /* Un ancien code gardé par le téléphone ne doit pas bloquer un membre */
+      const perime=LIBRE&&code!==LIBRE&&$('entree').hidden;
+      code='';await retenir('');
+      if(perime){code=LIBRE;return entrer()}
+    }
+    formulaire(code===LIBRE?'':code,e.message);
   }
 }
 $('fcode').addEventListener('submit',async ev=>{
@@ -127,6 +139,7 @@ $('fcode').addEventListener('submit',async ev=>{
   $('okcode').disabled=true;$('mcode').textContent='Vérification…';await entrer();$('okcode').disabled=false;
 });
 $('sortir').onclick=async()=>{
+  if(LIBRE&&!resp){formulaire('','');$('code').focus();return}
   try{const s=await abonnement();if(s){await appel('desabonner',{adresse:s.endpoint});await s.unsubscribe()}}
   catch(e){return toast(e.message)}
   await retenir('');location.reload();
@@ -262,5 +275,6 @@ let lien='';try{lien=decodeURIComponent(location.hash.slice(1))}catch{}
 if(lien){code=lien.trim().toUpperCase();history.replaceState(null,'',location.pathname)}
 dessiner();
 if(!SERVICE){$('essai').hidden=false;$('sortir').hidden=true;$('role').hidden=true}
-if(code||!SERVICE)entrer();else montrer(false);
+if(!code)code=LIBRE;
+if(code||!SERVICE)entrer();else formulaire('','');
 }
