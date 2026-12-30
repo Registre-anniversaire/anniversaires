@@ -31,12 +31,16 @@ function dessiner(){
     const n=nb[i];b.className=n?'':'vide';b.setAttribute('aria-pressed',filtre===i+1);
     b.setAttribute('aria-label',MOIS[i]+' : '+pl(n));
     b.children[0].textContent=n||'';b.children[1].hidden=!n;b.children[2].style.height=(n?40+70*n/max:32)+'px';
+    /* Un membre voit un gâteau décoratif : rien sur les inscriptions */
+    b.disabled=!resp;
+    if(!resp){b.className='';b.setAttribute('aria-label',MOIS[i]);b.children[1].hidden=false;b.children[2].style.height=[62,84,70,96,76,104][i<6?i:11-i]+'px'}
   });
   $('lettres').innerHTML=MOIS.map((m,i)=>`<i class="${filtre===i+1?'on':''}">${m[0].toUpperCase()}</i>`).join('');
 
   if(pret){
     const s=$('suite');
-    if(!gens.length)s.textContent='Le gâteau attend sa première bougie.';
+    if(!resp)s.textContent='Écris ton nom et ta date d’anniversaire, et c’est fini.';
+    else if(!gens.length)s.textContent='Le gâteau attend sa première bougie.';
     else{
       const min=Math.min(...gens.map(attente)),qui=gens.filter(p=>attente(p)===min);
       const noms=qui.slice(0,3).map(p=>p.prenom+' '+p.nom).join(', ')+(qui.length>3?' et '+(qui.length-3)+' de plus':'');
@@ -89,7 +93,8 @@ async function appel(action,q){
   else try{r=await(await fetch(SERVICE,{method:'POST',body:JSON.stringify({...q,action,code})})).json()}
   catch{throw new Error('Pas de réponse. Vérifie Internet et réessaie.')}
   if(!r.ok){const e=new Error(r.erreur||'Erreur inconnue.');e.acces=r.code==='acces';throw e}
-  if(r.liste){gens=r.liste.filter(p=>dateValide(p.jour,p.mois)).sort(comparer);pret=true;dessiner()}
+  if('responsable'in r)resp=r.responsable;
+  if(r.liste&&resp){gens=r.liste.filter(p=>dateValide(p.jour,p.mois)).sort(comparer);pret=true;dessiner()}
   return r;
 }
 /* Le code est aussi gardé là où le service de notification peut le lire. */
@@ -100,8 +105,8 @@ async function retenir(c){
 
 function modeEdition(p){
   edit=p?p.id:null;
-  $('tf').textContent=p?'Modifier cette personne':'Inscrire une personne';
-  $('ok').textContent=p?'Enregistrer':'Inscrire';$('annule').hidden=!p;
+  $('tf').textContent=p?'Modifier cette personne':resp?'Inscrire une personne':'M’inscrire';
+  $('ok').textContent=p?'Enregistrer':resp?'Inscrire':'M’inscrire';$('annule').hidden=!p;
 }
 const vider=()=>['nom','prenom','jour','mois'].forEach(i=>$(i).value='');
 
@@ -111,8 +116,10 @@ function montrer(dedans){
   $('entree').hidden=dedans;
   /* Page du code : on retire le gâteau pour que le champ soit visible tout de suite */
   $('gateau').hidden=!dedans;document.querySelector('header').style.paddingBottom=dedans?'':'26px';document.querySelector('main').classList.toggle('chef',resp&&!!SERVICE);document.querySelector('main').hidden=!dedans;$('pied').hidden=!dedans;
+  $('annee').hidden=!resp;$('cinst').hidden=!resp||installe;
+  document.querySelector('main').classList.toggle('seul',!resp);modeEdition(null);
   $('sortir').textContent=!LIBRE?'Changer de code':resp?'Quitter l’espace responsable':'Espace responsable';
-  $('role').textContent=resp?'Tu es responsable de ce registre.':'Tu peux t’inscrire et voir la liste.';
+  $('role').textContent=resp?'Tu es responsable de ce registre.':'Seuls les responsables voient les anniversaires. Une erreur dans ton inscription ? Préviens-les.';
   $('zimp').hidden=$('imp').hidden=!resp;$('tio').textContent=resp?'Importer ou exporter':'Exporter la liste';
 }
 function formulaire(valeur,message){
@@ -127,7 +134,7 @@ $('retour').onclick=membre;
 async function entrer(){
     $('suite').textContent='Ouverture du registre…';
   try{
-    const e=await appel('entrer');resp=e.responsable;clePublique=e.cle;dessiner();
+    const e=await appel('entrer');resp=e.responsable;clePublique=e.cle;pret=true;dessiner();
     /* Avec l'entrée libre, le code responsable n'est jamais gardé : il faut le taper à chaque entrée */
     if(SERVICE)await retenir(LIBRE||code);montrer(true);etatNotif();
   }catch(e){
@@ -148,7 +155,7 @@ $('sortir').onclick=async()=>{
   await retenir('');location.reload();
 };
 let vu=Date.now();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pret&&Date.now()-vu>60000){vu=Date.now();appel('entrer').catch(()=>{})}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pret&&resp&&Date.now()-vu>60000){vu=Date.now();appel('entrer').catch(()=>{})}});
 
 /* ---------- Inscription, modification, suppression ---------- */
 $('form').addEventListener('submit',async ev=>{
@@ -163,7 +170,7 @@ $('form').addEventListener('submit',async ev=>{
   try{
     const modif=edit;
     await appel(modif?'modifier':'inscrire',{id:modif,personne:p});
-    dire(p.prenom+' '+p.nom+(modif?' : modification enregistrée.':' : inscription enregistrée.'));
+    dire(!resp?'C’est noté, '+p.prenom+' ! Anniversaire le '+p.jour+' '+MOIS[p.mois-1]+'.':p.prenom+' '+p.nom+(modif?' : modification enregistrée.':' : inscription enregistrée.'));
     vider();modeEdition(null);
   }catch(e){dire(e.message,true)}
   $('ok').disabled=false;
@@ -226,7 +233,7 @@ $('csv').onclick=()=>{
   setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 };
 
-/* ---------- Notifications (pour tous) ---------- */
+/* ---------- Notifications (responsables seulement) ---------- */
 const iPhone=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const installe=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const possible='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
@@ -235,7 +242,7 @@ const abonnement=async()=>possible?(await sw)?.pushManager.getSubscription():nul
 const octets=c=>Uint8Array.from(atob(c.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-c.length%4)%4)),x=>x.charCodeAt(0));
 
 async function etatNotif(){
-  $('cnot').hidden=!SERVICE||!clePublique;if(!SERVICE||!clePublique)return;
+  $('cnot').hidden=!resp||!clePublique;if(!resp||!clePublique)return;
   const s=await abonnement();
   if(s)await appel('abonner',{adresse:s.endpoint}).catch(()=>{});
   $('bnot').hidden=!possible;$('btest').hidden=!s;
@@ -267,7 +274,6 @@ $('btest').onclick=async()=>{
 };
 
 /* ---------- Installation ---------- */
-$('cinst').hidden=installe;
 $('tinst').textContent=iPhone?'Dans Safari, touche Partager, puis « Sur l’écran d’accueil ». Au premier lancement, entre de nouveau le code.':'Dans Chrome, ouvre le menu ⋮, puis « Installer l’application » ou « Ajouter à l’écran d’accueil ».';
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();invite=e;$('binst').hidden=false;$('tinst').textContent='Ajoute l’application sur cet appareil, avec son icône.'});
 addEventListener('appinstalled',()=>{$('cinst').hidden=true});

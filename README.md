@@ -1,6 +1,6 @@
 # Registre des anniversaires
 
-Chacun s'inscrit depuis son téléphone, la liste se classe de janvier à décembre, et tous ceux qui activent les notifications sont prévenus le matin. Même méthode que le registre des épreuves : site gratuit sur GitHub Pages, liste dans une feuille Google.
+Chacun s'inscrit depuis son téléphone, la liste se classe de janvier à décembre, et les responsables voient la liste et sont prévenus le matin. Même méthode que le registre des épreuves : site gratuit sur GitHub Pages, liste dans une feuille Google.
 
 ## 1. Mettre le site en ligne
 
@@ -25,14 +25,14 @@ La liste du mode essai ne suit pas toute seule : télécharge-la avant (« Expor
 
 Ils sont dans l'onglet « Accès » de la feuille, créés tout seuls.
 
-- **Tout le groupe :** s'inscrire et voir la liste. Copie ce code dans `config.js` (`CODE_GROUPE`) et les membres entrent sans rien taper : `https://registre-anniversaire.github.io/anniversaires/`. Toute personne qui a le lien voit alors la liste. Les responsables ouvrent `https://registre-anniversaire.github.io/anniversaires/#responsable` et tapent leur code à chaque entrée. Ne mets jamais un code responsable dans un lien
-- **Responsable :** en plus, modifier, supprimer et importer.
+- **Tout le groupe :** s'inscrire seulement, sans voir la liste ni les dates. Ce code est dans `config.js` (`CODE_GROUPE`), donc les membres entrent sans rien taper : `https://registre-anniversaire.github.io/anniversaires/`
+- **Responsable :** voir la liste, modifier, supprimer, importer et recevoir les rappels, sur `https://registre-anniversaire.github.io/anniversaires/#responsable`. Le code est demandé à chaque entrée. Ne mets jamais un code responsable dans un lien
 
 Pour ajouter un responsable : menu « Anniversaires » de la feuille. Pour en retirer un : écris `non` dans la colonne Actif. La feuille contient les codes, ne la partage pas.
 
 ## Les notifications
 
-Chaque personne qui veut être prévenue ouvre le site, touche « Activer sur cet appareil », puis « Envoyer un essai ».
+Chaque responsable ouvre sa page, entre son code, touche « Activer sur cet appareil », puis « Envoyer un essai ».
 
 - **iPhone (iOS 16.4 ou plus) :** ouvrir dans Safari, Partager > Sur l'écran d'accueil, puis activer depuis l'application installée.
 - **Secours par e-mail :** écris l'adresse du responsable dans la colonne E de l'onglet « Accès ».

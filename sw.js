@@ -1,7 +1,7 @@
 /* Reçoit les notifications, même quand l'application est fermée. */
 importScripts('config.js');
 /* À chaque mise à jour : augmenter le numéro v= ici et dans index.html, ainsi que celui de CACHE. */
-const CACHE = 'anniv-fichiers-8', FICHIERS = ['./', 'config.js?v=8', 'app.js?v=8', 'manifest.webmanifest', 'icone-192.png'].map(f => new URL(f, self.registration.scope).href);
+const CACHE = 'anniv-fichiers-9', FICHIERS = ['./', 'config.js?v=9', 'app.js?v=9', 'manifest.webmanifest', 'icone-192.png'].map(f => new URL(f, self.registration.scope).href);
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS))); });
 self.addEventListener('activate', e => e.waitUntil(Promise.all([clients.claim(),
   caches.keys().then(l => Promise.all(l.filter(n => n.startsWith('anniv-fichiers-') && n !== CACHE).map(n => caches.delete(n))))])));
@@ -36,5 +36,5 @@ self.addEventListener('push', e => e.waitUntil(contenu().then(m =>
   self.registration.showNotification(m.titre, { body: m.texte, icon: 'icone-192.png', badge: 'badge.png', lang: 'fr' }))));
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  e.waitUntil(clients.matchAll({ type: 'window' }).then(l => l[0] ? l[0].focus() : clients.openWindow(self.registration.scope)));
+  e.waitUntil(clients.matchAll({ type: 'window' }).then(l => l[0] ? l[0].focus() : clients.openWindow(self.registration.scope + '#responsable')));
 });

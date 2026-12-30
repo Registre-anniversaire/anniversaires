@@ -2,9 +2,9 @@
 <html lang="fr"><head><meta charset="utf-8">
 <title>Registre des anniversaires</title>
 <meta name="theme-color" content="#c4124f">
-<meta name="description" content="Inscris ton anniversaire et vois ceux du groupe, de janvier à décembre.">
+<meta name="description" content="Inscris ton anniversaire en quelques secondes.">
 <meta property="og:title" content="Registre des anniversaires">
-<meta property="og:description" content="Inscris ton anniversaire et vois ceux du groupe.">
+<meta property="og:description" content="Inscris ton anniversaire en quelques secondes.">
 <meta property="og:image" content="https://registre-anniversaire.github.io/anniversaires/partage.png">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
@@ -23,7 +23,7 @@ h2{font-size:24px}p{margin:0}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;border:0;border-radius:12px;padding:8px 16px;font-weight:700;background:var(--soft)}
 button.go{background:var(--btn);color:#fff}button.lien{background:none;color:var(--link);padding-inline:10px}
-button:disabled{opacity:.55;cursor:default}
+button:disabled{opacity:.55;cursor:default}#bougies button:disabled{opacity:1}
 input,textarea{width:100%;min-height:46px;padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
 label{display:block;font-weight:500}
 ::placeholder{color:var(--mute);opacity:1}
@@ -62,7 +62,7 @@ header h1{font-size:clamp(32px,6vw,48px)}
 <style>
 main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:40px;padding-block:32px 56px;align-items:start}
 @media(max-width:760px){main{grid-template-columns:minmax(0,1fr);gap:32px}}
-main.chef{grid-template-columns:minmax(0,1fr) minmax(0,340px)}main.chef #annee{order:-1}
+main.seul{grid-template-columns:minmax(0,440px);justify-content:center}main.chef{grid-template-columns:minmax(0,1fr) minmax(0,340px)}main.chef #annee{order:-1}
 @media(max-width:760px){main.chef{grid-template-columns:minmax(0,1fr)}}
 form{display:grid;gap:14px;margin-top:16px}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -128,6 +128,6 @@ footer{border-top:1px solid var(--line);padding-block:16px 40px;display:flex;fle
 <footer class="w" id="pied" hidden><span id="role"></span><button class="lien" id="sortir">Changer de code</button></footer>
 <div id="toast" role="status" hidden><span id="tt"></span><button id="ta">Rétablir</button></div>
 
-<script src="config.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="config.js?v=9"></script>
+<script src="app.js?v=9"></script>
 </body></html>

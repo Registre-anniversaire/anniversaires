@@ -69,11 +69,14 @@ function traiter_(q) {
   const qui = code && acces_().find(a => a.actif && a.code === code);
   if (!qui) { Utilities.sleep(1000); const e = refus_('Code inconnu ou désactivé.'); e.acces = true; throw e; }
   const chef = qui.role === 'responsable';
-  if (['importer', 'modifier', 'supprimer'].indexOf(q.action) >= 0 && !chef) throw refus_('Action réservée aux responsables.');
+  if (['importer', 'modifier', 'supprimer', 'abonner', 'essai'].indexOf(q.action) >= 0 && !chef) throw refus_('Action réservée aux responsables.');
 
   switch (q.action) {
-    case 'entrer': return { ok: true, responsable: chef, nom: qui.nom, cle: cles_().publique, liste: liste_() };
-    case 'inscrire': return inscrire_([q.personne], true);
+    case 'entrer': return { ok: true, responsable: chef, nom: qui.nom, cle: chef ? cles_().publique : '', liste: chef ? liste_() : null };
+    case 'inscrire': {
+      const r = inscrire_([q.personne], true);
+      return chef ? r : { ok: true };   // un membre s'inscrit, mais ne reçoit jamais la liste
+    }
     case 'importer': return inscrire_(Array.isArray(q.personnes) ? q.personnes.slice(0, MAX_PERSONNES) : [], false);
     case 'modifier': return modifier_(q.id, personne_(q.personne));
     case 'supprimer': return supprimer_(q.id);
@@ -169,7 +172,7 @@ function message_() {
 function rappels() {
   const m = message_(), jour = Utilities.formatDate(new Date(), FUSEAU, 'yyyy-MM-dd');
   if (!m) return;
-  const actifs = acces_().filter(a => a.actif), memo = PropertiesService.getScriptProperties();
+  const actifs = acces_().filter(a => a.actif && a.role === 'responsable'), memo = PropertiesService.getScriptProperties();
   // Par petits groupes : chaque téléphone réveillé vient ensuite demander le texte au service.
   const attente = appareils_().filter(a => a.dernier !== jour && actifs.some(r => r.nom === a.nom)), jetons = {};
   for (let i = 0; i < attente.length; i += 20) {
@@ -187,7 +190,7 @@ function rappels() {
     });
   }
   const faits = JSON.parse(memo.getProperty('mails') || '{}'), envoyes = faits.jour === jour ? faits.a : [];
-  actifs.filter(r => r.role === 'responsable' && /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(r.mail) && envoyes.indexOf(r.mail) < 0).forEach(r => {
+  actifs.filter(r => /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(r.mail) && envoyes.indexOf(r.mail) < 0).forEach(r => {
     try { MailApp.sendEmail(r.mail, m.titre, m.texte); envoyes.push(r.mail); memo.setProperty('mails', JSON.stringify({ jour: jour, a: envoyes })); }
     catch (e) { console.error(e); }
   });
@@ -225,6 +228,9 @@ function essai_(adresse, nom) {
 }
 /** Le téléphone, réveillé par la notification, demande ici ce qu'il doit afficher. */
 function rappel_(adresse) {
+  // Seul un appareil activé par un responsable peut connaître les noms. Son adresse est secrète et sert de preuve.
+  const a = appareils_().find(x => x.adresse === adresse);
+  if (!a || !acces_().some(r => r.actif && r.role === 'responsable' && r.nom === a.nom)) throw refus_('Action réservée aux responsables.');
   const c = CacheService.getScriptCache(), k = 'essai' + empreinte_(String(adresse));
   if (c.get(k)) { c.remove(k); return { ok: true, titre: 'Les notifications marchent', texte: 'Tu recevras ici les anniversaires du jour et du lendemain.' }; }
   const cle = 'message' + Utilities.formatDate(new Date(), FUSEAU, 'yyyy-MM-dd');
